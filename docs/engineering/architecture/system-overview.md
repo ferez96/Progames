@@ -48,7 +48,10 @@ Service
 **Import rules (enforced):**
 ```
 web
- └── service
+ ├── service
+ ├── auth
+ ├── config
+ └── obs
 
 service
  ├── store
@@ -103,6 +106,17 @@ store
 
 ---
 
+## Bot lifecycle
+
+1. `submission.Service.Submit` compiles user Go source inside a `GoBuilderImage` container via `sandbox.Compiler` (`CGO_ENABLED=0`, `GOOS=linux`). The binary is stored through `artifact.Repository`; the resulting `artifact.ID` is saved to `submissions.binary_path`.
+2. On match start, `matchexec.Processor.startRunners` resolves the binary through `artifact.PathResolver`, wraps it in a scratch image via `sandbox.BuildRunnerImage` (tag `<DockerImagePrefix>:<submissionID>`), and creates a container runner. Without Docker, a process runner is used.
+3. Each game turn, the runner writes board state to the bot's stdin and reads one `x,y` line from stdout, bounded by `PerMoveTimeout`.
+4. Match structure and tie-breaking follow `SPECS.md` §4.
+
+Docker-related config (`GoBuilderImage`, `DockerImagePrefix`, `PerMoveTimeout`) and its defaults: `internal/config/config.go`.
+
+---
+
 ## Target architecture (future scale-out)
 
 ```mermaid
@@ -148,6 +162,10 @@ Extension points from current implementation:
 ---
 
 ## Extension guides
+
+### New domain feature
+
+Follow store -> service -> BFF -> template. `internal/web/fe.go` defines the service interfaces injected into handlers.
 
 ### Tournaments
 
