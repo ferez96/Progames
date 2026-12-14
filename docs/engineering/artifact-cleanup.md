@@ -29,7 +29,7 @@ calling `repo.Exists` for each. Missing files are logged for operator action.
 This covers artifacts left by process crashes between `repo.Write` and the
 subsequent DB write.
 
-Implementation of the startup scan is deferred — see the artifact-cleanup story.
+The startup scan is not implemented: `Repository.Exists` has no caller outside tests. No story tracks it yet.
 
 ### Deferred: crash-safe SAGA via event store
 
