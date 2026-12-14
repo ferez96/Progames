@@ -1,4 +1,8 @@
-# BUG-002: Stale artifact cleanup not implemented (§16.4) — CLOSED
+# BUG-002: Stale artifact cleanup not implemented (§16.4)
+
+## Status
+
+Closed — in-process compensation shipped; startup reconciliation scan not implemented (see Resolution).
 
 ## Severity
 
@@ -8,7 +12,7 @@ Medium — no data loss in normal operation, but disk accumulates stale files ov
 
 `SPECS.md` §16.4: "Stale filesystem artifacts (temp dirs, partial outputs) must be **marked or recorded** for later cleanup (async sweeper, startup scan, or operator job — exact mechanism in engineering)."
 
-## What the code does
+## What the code did (at filing)
 
 Nothing. No sweeper, no startup scan, no artifact registry, no operator tooling exists. On a failed build (`internal/submission/submission.go:86`), the source file written earlier in the same function is left on disk. The binary directory is created even when `go build` fails.
 
@@ -34,4 +38,4 @@ Exact mechanism is an engineering decision; this bug is closed when at least one
 
 ## Resolution
 
-All artifacts are written through `artifact.LocalRepository` (`internal/artifact/`). In-process SAGA compensation (`repo.Delete`) cleans up on build failure and DB write failure. Engineering doc: `docs/engineering/artifact-cleanup.md`. Startup reconciliation scan is deferred — tracked as a follow-up story.
+All artifacts are written through `artifact.LocalRepository` (`internal/artifact/`). In-process SAGA compensation (`repo.Delete`) cleans up on build failure and DB write failure. Engineering doc: `docs/engineering/artifact-cleanup.md`. Startup reconciliation scan is not implemented and has no story yet.

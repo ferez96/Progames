@@ -45,12 +45,11 @@ Service
                                └─ Persist results ──────────────► Store
 ```
 
-**Import rules (enforced):**
+**Import rules (actual, non-test imports):**
 ```
 web
  ├── service
  ├── auth
- ├── config
  └── obs
 
 service
@@ -59,14 +58,23 @@ service
 
 submission
  ├── artifact
+ ├── config
+ ├── obs
+ ├── internal/pkg/agentname
  └── store
 
 matchexec
  ├── artifact
  ├── events
+ ├── obs
+ ├── runner
  ├── sandbox
  ├── service  (types/constants only; service does not import matchexec)
- ├── runner
+ ├── store
+ └── pkg/engine/caro
+
+auth
+ ├── config
  └── store
 
 sandbox
@@ -75,10 +83,10 @@ sandbox
 events
  └── store
 
-artifact
- └── (no internal dependencies)
-
 store
+ └── config
+
+artifact, runner, obs, config
  └── (no internal dependencies)
 ```
 
@@ -94,6 +102,7 @@ store
 | `internal/events` | Append-only match event log; execution log projection; source of truth for replay |
 | `internal/matchexec` | Match execution: game loop orchestration and async job queue |
 | `internal/obs` | Operational metrics and counters |
+| `internal/pkg/agentname` | Agent name generation used by `submission` |
 | `internal/runner` | Bot process lifecycle: start, move I/O, timeout, teardown; built-in system agent |
 | `internal/service` | Domain services, domain types, and store converters |
 | `internal/artifact` | Storage-agnostic file repository (`Repository`, `PathResolver`) and local filesystem implementation |
@@ -186,7 +195,7 @@ Follow store -> service -> BFF -> template. `internal/web/fe.go` defines the ser
 
 ### JSON API
 
-The HTTP server already separates page and API routing. Add API handlers alongside the existing page handlers, reusing the same service layer; BFF translation stays web-only.
+There is no JSON API yet. The `/api` mount (`internal/web/fe.go` `apiRoutes`) mirrors the form endpoints (`signup`, `login`, `logout`, `practice/run`) and exposes `/debug/vars`; it returns page/redirect responses, not JSON. A JSON API means new handlers there, reusing the same service layer; BFF translation stays web-only.
 
 ### Artifact storage
 
